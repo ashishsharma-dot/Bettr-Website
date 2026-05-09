@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apply — bettr.</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#18181B;--body:#52525B;--muted:#A1A1AA;--rule:#E4E4E7;
+  --bg:#FAFAFA;--surface:#FFFFFF;--surface2:#F4F4F6;
+  --p50:#F5F3FF;--p100:#EDE9FE;--p200:#DDD6FE;--p400:#A78BFA;
+  --p500:#8B5CF6;--p600:#7C3AED;--p700:#6D28D9;--p900:#4C1D95;
+  --err:#EF4444;--ok:#22C55E;
+  --r-lg:18px;--r-xl:24px;--r-pill:999px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2.5rem;background:rgba(250,250,250,0.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:100}
+.nav-logo{font-size:1.35rem;font-weight:800;letter-spacing:-.04em}
+.nav-logo span{color:var(--p600)}
+.nav-back{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;color:var(--body);transition:color .2s}
+.nav-back:hover{color:var(--p600)}
+.nav-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.hero{background:var(--p900);padding:3.5rem 2.5rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:500px;height:500px;border-radius:50%;background:var(--p700);opacity:.2;pointer-events:none}
+.hero-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(196,181,253,.15);border:1px solid rgba(196,181,253,.25);color:#C4B5FD;font-size:.75rem;font-weight:700;padding:.3rem .9rem;border-radius:var(--r-pill);margin-bottom:1.25rem;letter-spacing:.06em;position:relative;z-index:1}
+.pulse{width:6px;height:6px;border-radius:50%;background:#C4B5FD;animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.hero h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-.04em;color:#fff;line-height:1.1;margin-bottom:.75rem;position:relative;z-index:1}
+.hero h1 em{font-style:normal;color:#A78BFA}
+.hero p{font-size:.95rem;color:rgba(255,255,255,.6);max-width:460px;margin:0 auto;line-height:1.7;position:relative;z-index:1}
+
+.stage-bar{display:flex;background:var(--surface);border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.stage-bar::-webkit-scrollbar{display:none}
+.stage-tab{flex:1;min-width:140px;padding:1.1rem 1.5rem;text-align:center;font-size:.875rem;font-weight:600;color:var(--muted);border:none;border-bottom:3px solid transparent;cursor:pointer;background:none;transition:all .2s;white-space:nowrap}
+.stage-tab:hover{color:var(--ink);background:var(--p50)}
+.stage-tab.active{color:var(--p600);border-bottom-color:var(--p600);background:var(--p50)}
+.sdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:6px;transition:background .2s;vertical-align:middle}
+.stage-tab.active .sdot{background:var(--p600)}
+
+.form-outer{max-width:720px;margin:0 auto;padding:2.5rem 2rem 5rem}
+
+.ctx{border-radius:var(--r-xl) var(--r-xl) 0 0;padding:1.5rem 2rem;display:flex;align-items:flex-start;gap:1rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.ctx-icon{width:44px;height:44px;border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,.12)}
+.ctx-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctx h3{font-size:1rem;font-weight:700;color:#fff;margin-bottom:3px}
+.ctx p{font-size:.82rem;color:rgba(255,255,255,.6);line-height:1.5}
+
+.form-card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-xl);overflow:hidden}
+
+.sec-head{padding:2rem 2rem 0}
+.sec-lbl{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--p600);margin-bottom:.4rem;display:flex;align-items:center;gap:.5rem}
+.sec-lbl::before{content:'';width:14px;height:2px;background:var(--p600);border-radius:2px}
+.sec-head h2{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin-bottom:.2rem}
+.sec-head p{font-size:.85rem;color:var(--muted)}
+
+.fields{padding:1.75rem 2rem 2rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.row.f{grid-template-columns:1fr}
+.row.t{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:.35rem}
+label{font-size:.8rem;font-weight:600;color:var(--ink)}
+.req{color:var(--err);margin-left:2px}
+.opt{font-weight:400;color:var(--muted);font-size:.75rem;margin-left:4px}
+input,textarea{width:100%;padding:.75rem 1rem;border:1.5px solid var(--rule);border-radius:var(--r-lg);font-family:inherit;font-size:.9rem;color:var(--ink);background:var(--surface);transition:border-color .2s,box-shadow .2s;outline:none}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input:focus,textarea:focus{border-color:var(--p500);box-shadow:0 0 0 3px rgba(139,92,246,.1)}
+input.er,textarea.er{border-color:var(--err)}
+textarea{resize:vertical;line-height:1.65}
+.hint{font-size:.75rem;color:var(--muted);line-height:1.4;margin-top:2px}
+.fe{font-size:.75rem;color:var(--err);display:none;margin-top:2px}
+.fe.on{display:block}
+.wc{font-size:.72rem;color:var(--muted);text-align:right;margin-top:3px}
+.wc.w{color:#F59E0B}.wc.o{color:var(--err)}
+
+.links-wrap{display:flex;flex-direction:column;gap:.5rem;margin-top:.4rem}
+.link-row{display:flex;gap:.5rem;align-items:center}
+.link-row input{flex:1}
+.rm{width:32px;height:32px;border:1.5px solid var(--rule);border-radius:var(--r-lg);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--muted);font-size:1.1rem;line-height:1;transition:all .2s}
+.rm:hover{border-color:var(--err);color:var(--err)}
+.add-link{display:inline-flex;align-items:center;gap:5px;margin-top:.5rem;font-size:.82rem;font-weight:600;color:var(--p600);background:var(--p50);border:1px solid var(--p100);padding:.4rem .9rem;border-radius:var(--r-pill);cursor:pointer;border-style:solid;transition:background .2s}
+.add-link:hover{background:var(--p100)}
+
+.fdiv{border:none;border-top:1px solid var(--rule);margin:0 2rem}
+
+.btn-row{padding:1.5rem 2rem;display:flex;justify-content:flex-end;background:var(--surface2);border-top:1px solid var(--rule)}
+.btn-sub{background:var(--p600);color:#fff;padding:.875rem 2.25rem;border-radius:var(--r-pill);font-weight:700;font-size:.95rem;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .2s,transform .15s}
+.btn-sub:hover{background:var(--p700);transform:translateY(-1px)}
+.btn-sub:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-sub svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.suc{display:none;padding:4rem 2rem;text-align:center}
+.suc.on{display:block}
+.suc-icon{width:72px;height:72px;background:rgba(34,197,94,.1);border:2px solid rgba(34,197,94,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem}
+.suc-icon svg{width:32px;height:32px;stroke:#22C55E;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.suc-tag{display:inline-flex;align-items:center;gap:6px;background:var(--p50);border:1px solid var(--p200);color:var(--p700);font-size:.8rem;font-weight:600;padding:.35rem 1rem;border-radius:var(--r-pill);margin-bottom:1.25rem}
+.suc h2{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin-bottom:.75rem}
+.suc p{font-size:.95rem;color:var(--muted);max-width:380px;margin:0 auto;line-height:1.7}
+.bk{display:inline-flex;align-items:center;gap:7px;margin-top:2rem;background:var(--p600);color:#fff;padding:.8rem 2rem;border-radius:var(--r-pill);font-weight:700;font-size:.9rem;transition:background .2s}
+.bk:hover{background:var(--p700)}
+.bk svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.fine{text-align:center;font-size:.78rem;color:var(--muted);margin-top:1.5rem;line-height:1.6}
+.fine a{color:var(--p600);font-weight:600}
+
+@media(max-width:600px){
+  nav{padding:.9rem 1.25rem}
+  .hero{padding:2.5rem 1.25rem}
+  .form-outer{padding:1.25rem 1rem 4rem}
+  .row,.row.t{grid-template-columns:1fr}
+  .fields{padding:1.5rem 1.25rem 1.75rem}
+  .sec-head{padding:1.5rem 1.25rem 0}
+  .fdiv{margin:0 1.25rem}
+  .btn-row{padding:1.25rem}
+  .btn-sub{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">bettr<span>.</span></a>
+  <a href="/" class="nav-back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back to bettr
+  </a>
+</nav>
+
+<div class="hero">
+  <div class="hero-pill"><div class="pulse"></div>Cohort 01: Applications Open</div>
+  <h1>Apply to <em>bettr.</em></h1>
+  <p>Choose the stage that fits where you are right now. One form, three entry points.</p>
+</div>
+
+<div class="stage-bar">
+  <button class="stage-tab active" onclick="sw('ideathon')"><span class="sdot"></span>Ideathon</button>
+  <button class="stage-tab" onclick="sw('hackathon')"><span class="sdot"></span>Hackathon</button>
+  <button class="stage-tab" onclick="sw('residency')"><span class="sdot"></span>Residency</button>
+</div>
+
+<div class="form-outer">
+
+<!-- ════════════ IDEATHON ════════════ -->
+<div id="F-ideathon">
+  <div class="ctx" style="background:var(--p900)">
+    <div class="ctx-icon"><svg viewBox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+    <div><h3>Stage 01: Ideathon</h3><p>Come with an idea. No prototype needed. 15 minutes to pitch; compete for ₹15,000.</p></div>
+  </div>
+  <div class="form-card">
+    <div id="IB">
+      <div class="sec-head"><div class="sec-lbl">About you</div><h2>Tell us who you are.</h2></div>
+      <div class="fields">
+        <div class="row">
+          <div class="field"><label>First name<span class="req">*</span></label><input id="i-fn" placeholder="Arjun"><div class="fe" id="ie-fn">Required.</div></div>
+          <div class="field"><label>Last name<span class="req">*</span></label><input id="i-ln" placeholder="Sharma"><div class="fe" id="ie-ln">Required.</div></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Email address<span class="req">*</span></label><input type="email" id="i-em" placeholder="you@example.com"><div class="fe" id="ie-em">Valid email required.</div></div>
+          <div class="field"><label>Phone number<span class="req">*</span></label><input type="tel" id="i-ph" placeholder="+91 98765 43210"><div class="fe" id="ie-ph">Required.</div></div>
+        </div>
+        <div class="row t">
+          <div class="field"><label>Age<span class="req">*</span></label><input type="number" id="i-ag" placeholder="22" min="18" max="30"><div class="fe" id="ie-ag">Must be 18–30.</div></div>
+          <div class="field"><label>City<span class="req">*</span></label><input id="i-ci" placeholder="Delhi"><div class="fe" id="ie-ci">Required.</div></div>
+          <div class="field"><label>State<span class="req">*</span></label><input id="i-st" placeholder="Delhi"><div class="fe" id="ie-st">Required.</div></div>
+        </div>
+        <div class="row f">
+          <div class="field"><label>LinkedIn profile<span class="opt">(optional)</span></label><input type="url" id="i-li" placeholder="https://linkedin.com/in/yourname"></div>
+        </div>
+      </div>
+      <hr class="fdiv">
+      <div class="sec-head" style="margin-top:1.75rem"><div class="sec-lbl">Your idea</div><h2>Tell us what you're building.</h2><p>Be specific. A clear problem beats a grand vision every time.</p></div>
+      <div class="fields">
+        <div class="row f">
+          <div class="field">
+            <label>Describe your idea, how you plan to execute it, and the tech and infra involved.<span class="req">*</span></label>
+            <textarea id="i-idea" rows="6" placeholder="What is the problem? Who faces it? What does your solution look like? What tech or tools will you use to build it?" oninput="wc(this,'i-idea-wc',100)"></textarea>
+            <div class="wc" id="i-idea-wc">0 / 100 words</div>
+            <div class="fe" id="ie-idea">Please describe your idea.</div>
+          </div>
+        </div>
+        <div class="row f" style="margin-top:.25rem">
+          <div class="field">
+            <label>Links, presentation or deck<span class="opt">(optional, attach as many as you like)</span></label>
+            <div class="links-wrap" id="i-lw"><div class="link-row"><input type="url" placeholder="https://"></div></div>
+            <button type="button" class="add-link" onclick="al('i-lw')">+ Add another link</button>
+            <div class="hint">Google Drive, Notion, Figma, YouTube, GitHub, any public link works.</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn-sub" id="i-btn" onclick="go('ideathon')">Submit Ideathon Application <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+    </div>
+    <div class="suc" id="i-suc">
+      <div class="suc-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="suc-tag"><div class="pulse" style="background:var(--p600)"></div>Application received</div>
+      <h2>You're in the queue.</h2>
+      <p>We read every application ourselves. If shortlisted, you'll hear from us within 2 weeks. Build something in the meantime.</p>
+      <a href="/" class="bk">Back to bettr <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ HACKATHON ════════════ -->
+<div id="F-hackathon" style="display:none">
+  <div class="ctx" style="background:var(--p700)">
+    <div class="ctx-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+    <div><h3>Stage 02: Hackathon</h3><p>Have a prototype? Compete in a 1–3 day offline build event for ₹2,00,000 in prizes and residency entry.</p></div>
+  </div>
+  <div class="form-card">
+    <div id="HB">
+      <div class="sec-head"><div class="sec-lbl">About you</div><h2>Tell us who you are.</h2></div>
+      <div class="fields">
+        <div class="row">
+          <div class="field"><label>First name<span class="req">*</span></label><input id="h-fn" placeholder="Priya"><div class="fe" id="he-fn">Required.</div></div>
+          <div class="field"><label>Last name<span class="req">*</span></label><input id="h-ln" placeholder="Nair"><div class="fe" id="he-ln">Required.</div></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Email address<span class="req">*</span></label><input type="email" id="h-em" placeholder="you@example.com"><div class="fe" id="he-em">Valid email required.</div></div>
+          <div class="field"><label>Phone number<span class="req">*</span></label><input type="tel" id="h-ph" placeholder="+91 98765 43210"><div class="fe" id="he-ph">Required.</div></div>
+        </div>
+        <div class="row t">
+          <div class="field"><label>Age<span class="req">*</span></label><input type="number" id="h-ag" placeholder="23" min="18" max="30"><div class="fe" id="he-ag">Must be 18–30.</div></div>
+          <div class="field"><label>City<span class="req">*</span></label><input id="h-ci" placeholder="Mumbai"><div class="fe" id="he-ci">Required.</div></div>
+          <div class="field"><label>State<span class="req">*</span></label><input id="h-st" placeholder="Maharashtra"><div class="fe" id="he-st">Required.</div></div>
+        </div>
+        <div class="row f">
+          <div class="field"><label>LinkedIn profile<span class="opt">(optional)</span></label><input type="url" id="h-li" placeholder="https://linkedin.com/in/yourname"></div>
+        </div>
+      </div>
+      <hr class="fdiv">
+      <div class="sec-head" style="margin-top:1.75rem"><div class="sec-lbl">Your prototype</div><h2>Show us what you've built.</h2><p>Be detailed, we want to understand the problem, the build, and the technology stack.</p></div>
+      <div class="fields">
+        <div class="row f">
+          <div class="field">
+            <label>Describe your prototype and the tech behind it.<span class="req">*</span></label>
+            <textarea id="h-proto" rows="8" placeholder="What does your prototype do? What problem does it solve? Who are your users? What is the tech stack: languages, frameworks, infrastructure, APIs? What works, what doesn't yet?" oninput="wc(this,'h-proto-wc',250)"></textarea>
+            <div class="wc" id="h-proto-wc">0 / 250 words</div>
+            <div class="fe" id="he-proto">Please describe your prototype.</div>
+          </div>
+        </div>
+        <div class="row f" style="margin-top:.25rem">
+          <div class="field">
+            <label>Links to your deck, prototype or presentation<span class="req">*</span></label>
+            <div class="links-wrap" id="h-lw"><div class="link-row"><input type="url" placeholder="https://"></div></div>
+            <button type="button" class="add-link" onclick="al('h-lw')">+ Add another link</button>
+            <div class="hint">GitHub, live demo, Figma, Loom, Google Drive, any public link. At least one required.</div>
+            <div class="fe" id="he-lnk">Please attach at least one link.</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn-sub" id="h-btn" onclick="go('hackathon')">Submit Hackathon Application <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+    </div>
+    <div class="suc" id="h-suc">
+      <div class="suc-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="suc-tag"><div class="pulse" style="background:var(--p600)"></div>Application received</div>
+      <h2>You're in the queue.</h2>
+      <p>We review every hackathon application. If shortlisted, we'll reach out within 2 weeks with event details.</p>
+      <a href="/" class="bk">Back to bettr <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ RESIDENCY ════════════ -->
+<div id="F-residency" style="display:none">
+  <div class="ctx" style="background:var(--p500)">
+    <div class="ctx-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+    <div><h3>Stage 03: Residency</h3><p>Have a working product? Apply directly to co-build at the BETTR Spark Station for 6 months.</p></div>
+  </div>
+  <div class="form-card">
+    <div id="RB">
+      <div class="sec-head"><div class="sec-lbl">About you</div><h2>Tell us who you are.</h2></div>
+      <div class="fields">
+        <div class="row">
+          <div class="field"><label>First name<span class="req">*</span></label><input id="r-fn" placeholder="Rohan"><div class="fe" id="re-fn">Required.</div></div>
+          <div class="field"><label>Last name<span class="req">*</span></label><input id="r-ln" placeholder="Verma"><div class="fe" id="re-ln">Required.</div></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Email address<span class="req">*</span></label><input type="email" id="r-em" placeholder="you@example.com"><div class="fe" id="re-em">Valid email required.</div></div>
+          <div class="field"><label>Phone number<span class="req">*</span></label><input type="tel" id="r-ph" placeholder="+91 98765 43210"><div class="fe" id="re-ph">Required.</div></div>
+        </div>
+        <div class="row t">
+          <div class="field"><label>Age<span class="req">*</span></label><input type="number" id="r-ag" placeholder="25" min="18" max="30"><div class="fe" id="re-ag">Must be 18–30.</div></div>
+          <div class="field"><label>City<span class="req">*</span></label><input id="r-ci" placeholder="Bengaluru"><div class="fe" id="re-ci">Required.</div></div>
+          <div class="field"><label>State<span class="req">*</span></label><input id="r-st" placeholder="Karnataka"><div class="fe" id="re-st">Required.</div></div>
+        </div>
+        <div class="row f">
+          <div class="field">
+            <label>LinkedIn profile<span class="req">*</span></label>
+            <input type="url" id="r-li" placeholder="https://linkedin.com/in/yourname">
+            <div class="hint">Mandatory for residency applicants.</div>
+            <div class="fe" id="re-li">LinkedIn is required for residency applications.</div>
+          </div>
+        </div>
+      </div>
+      <hr class="fdiv">
+      <div class="sec-head" style="margin-top:1.75rem"><div class="sec-lbl">Your product</div><h2>Tell us what you've built and where you want to take it.</h2></div>
+      <div class="fields">
+        <div class="row f">
+          <div class="field">
+            <label>Describe your prototype or product briefly.<span class="req">*</span></label>
+            <textarea id="r-prod" rows="5" placeholder="What is it? Who uses it? What problem does it solve? Where is it right now, prototype, beta, live?" oninput="wc(this,'r-prod-wc',100)"></textarea>
+            <div class="wc" id="r-prod-wc">0 / 100 words</div>
+            <div class="fe" id="re-prod">Please describe your product.</div>
+          </div>
+        </div>
+        <div class="row f">
+          <div class="field">
+            <label>Discuss the tech and infrastructure behind your product.<span class="req">*</span></label>
+            <textarea id="r-tech" rows="7" placeholder="What is your tech stack? Frontend, backend, database, cloud, APIs, AI/ML? What are the current technical limitations? What would you rebuild or improve?" oninput="wc(this,'r-tech-wc',250)"></textarea>
+            <div class="wc" id="r-tech-wc">0 / 250 words</div>
+            <div class="fe" id="re-tech">Please describe your tech and infrastructure.</div>
+          </div>
+        </div>
+        <div class="row f">
+          <div class="field">
+            <label>What are your plans for this product over the next 2 years?<span class="req">*</span></label>
+            <textarea id="r-plan" rows="5" placeholder="Where do you want the product to be in 2 years? What markets, what scale, what milestones? What needs to happen to get there?" oninput="wc(this,'r-plan-wc',200)"></textarea>
+            <div class="wc" id="r-plan-wc">0 / 200 words</div>
+            <div class="fe" id="re-plan">Please describe your 2-year plan.</div>
+          </div>
+        </div>
+        <div class="row f">
+          <div class="field">
+            <label>What do you wish to achieve through the 6-month BETTR Spark Station residency, if shortlisted?<span class="req">*</span></label>
+            <textarea id="r-goal" rows="5" placeholder="What specific outcomes do you want from 6 months at bettr? What would make this residency a success for you and your product?" oninput="wc(this,'r-goal-wc',200)"></textarea>
+            <div class="wc" id="r-goal-wc">0 / 200 words</div>
+            <div class="fe" id="re-goal">Please answer this question.</div>
+          </div>
+        </div>
+        <div class="row f">
+          <div class="field">
+            <label>Links to your product, deck or presentation<span class="req">*</span></label>
+            <div class="links-wrap" id="r-lw"><div class="link-row"><input type="url" placeholder="https://"></div></div>
+            <button type="button" class="add-link" onclick="al('r-lw')">+ Add another link</button>
+            <div class="hint">Live product, GitHub, Figma, pitch deck, demo video, any public link. At least one required.</div>
+            <div class="fe" id="re-lnk">Please attach at least one link.</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn-sub" id="r-btn" onclick="go('residency')">Submit Residency Application <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+    </div>
+    <div class="suc" id="r-suc">
+      <div class="suc-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="suc-tag"><div class="pulse" style="background:var(--p600)"></div>Application received</div>
+      <h2>You're in the queue.</h2>
+      <p>We review every residency application carefully. If shortlisted for the build challenge, you'll hear from us within 2 weeks.</p>
+      <a href="/" class="bk">Back to bettr <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<p class="fine">Cohort 01 · 12 seats · Rolling basis · <a href="/">growbettr.com</a></p>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────
+// Replace with your Google Apps Script Web App URL after setup (instructions below)
+const SHEET_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+
+// ─── STAGE SWITCH ────────────────────────────────
+function sw(stage) {
+  ['ideathon','hackathon','residency'].forEach(s => {
+    document.getElementById('F-'+s).style.display = s===stage ? 'block' : 'none';
+  });
+  document.querySelectorAll('.stage-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['ideathon','hackathon','residency'][i]===stage);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─── ADD LINK ROW ────────────────────────────────
+function al(wid) {
+  const wrap = document.getElementById(wid);
+  const row = document.createElement('div');
+  row.className = 'link-row';
+  row.innerHTML = '<input type="url" placeholder="https://"><button type="button" class="rm" onclick="this.parentElement.remove()">×</button>';
+  wrap.appendChild(row);
+}
+function getLinks(wid) {
+  return [...document.querySelectorAll('#'+wid+' input[type="url"]')]
+    .map(i=>i.value.trim()).filter(Boolean);
+}
+
+// ─── WORD COUNT ───────────────────────────────────
+function wc(el, cid, max) {
+  const n = el.value.trim()==='' ? 0 : el.value.trim().split(/\s+/).length;
+  const e = document.getElementById(cid);
+  e.textContent = n + ' / ' + max + ' words';
+  e.className = 'wc' + (n>max?' o':n>max*.85?' w':'');
+}
+
+// ─── HELPERS ─────────────────────────────────────
+const g = id => document.getElementById(id);
+const gv = id => g(id) ? g(id).value.trim() : '';
+const isEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+function se(eid, show, msg) {
+  const e = g(eid); if(!e) return;
+  e.classList.toggle('on', show);
+  if(msg) e.textContent = msg;
+  // find and mark the input
+  const parts = eid.split('-'); parts[0] = parts[0][0];
+  const inpId = parts.join('-').replace(/^([ihr])e-/,'$1-');
+  const inp = g(inpId); if(inp) inp.classList.toggle('er', show);
+  return show;
+}
+function ce(eid) { se(eid, false); }
+
+// Validate personal section
+function vPers(p) {
+  let ok = true;
+  const E = p+'e-';
+  const chk = (fid,eid,cond,msg) => { if(!cond){se(eid,true,msg);ok=false;}else ce(eid); };
+  chk(p+'fn',E+'fn', gv(p+'fn'), 'Required.');
+  chk(p+'ln',E+'ln', gv(p+'ln'), 'Required.');
+  chk(p+'em',E+'em', isEmail(gv(p+'em')), 'Valid email required.');
+  chk(p+'ph',E+'ph', gv(p+'ph'), 'Required.');
+  const age=parseInt(gv(p+'ag'));
+  chk(p+'ag',E+'ag', !isNaN(age)&&age>=18&&age<=30, 'Must be 18–30.');
+  chk(p+'ci',E+'ci', gv(p+'ci'), 'Required.');
+  chk(p+'st',E+'st', gv(p+'st'), 'Required.');
+  return ok;
+}
+
+// ─── SUBMIT ───────────────────────────────────────
+function go(stage) {
+  let ok = true;
+  let data = {stage, timestamp: new Date().toISOString()};
+
+  if (stage==='ideathon') {
+    ok = vPers('i-');
+    if (!gv('i-idea')||g('i-idea').value.trim().split(/\s+/).length<3) { se('ie-idea',true,'Please describe your idea.'); ok=false; } else ce('ie-idea');
+    if (!ok) return scroll2err();
+    data = {...data,
+      firstName:gv('i-fn'), lastName:gv('i-ln'), email:gv('i-em'),
+      phone:gv('i-ph'), age:gv('i-ag'), city:gv('i-ci'), state:gv('i-st'),
+      linkedin:gv('i-li'),
+      idea:g('i-idea').value.trim(),
+      links:getLinks('i-lw').join(' | ')
+    };
+    send(data,'i-btn','i-suc','IB');
+  }
+
+  if (stage==='hackathon') {
+    ok = vPers('h-');
+    if (!gv('h-proto')||g('h-proto').value.trim().split(/\s+/).length<5) { se('he-proto',true,'Please describe your prototype.'); ok=false; } else ce('he-proto');
+    const hl=getLinks('h-lw');
+    if (!hl.length) { se('he-lnk',true,'Please attach at least one link.'); ok=false; } else ce('he-lnk');
+    if (!ok) return scroll2err();
+    data = {...data,
+      firstName:gv('h-fn'), lastName:gv('h-ln'), email:gv('h-em'),
+      phone:gv('h-ph'), age:gv('h-ag'), city:gv('h-ci'), state:gv('h-st'),
+      linkedin:gv('h-li'),
+      prototype:g('h-proto').value.trim(),
+      links:hl.join(' | ')
+    };
+    send(data,'h-btn','h-suc','HB');
+  }
+
+  if (stage==='residency') {
+    ok = vPers('r-');
+    if (!gv('r-li')) { se('re-li',true,'LinkedIn is required for residency applications.'); ok=false; } else ce('re-li');
+    if (!gv('r-prod')||g('r-prod').value.trim().split(/\s+/).length<3) { se('re-prod',true,'Please describe your product.'); ok=false; } else ce('re-prod');
+    if (!gv('r-tech')||g('r-tech').value.trim().split(/\s+/).length<5) { se('re-tech',true,'Please describe your tech and infrastructure.'); ok=false; } else ce('re-tech');
+    if (!gv('r-plan')||g('r-plan').value.trim().split(/\s+/).length<5) { se('re-plan',true,'Please describe your 2-year plan.'); ok=false; } else ce('re-plan');
+    if (!gv('r-goal')||g('r-goal').value.trim().split(/\s+/).length<5) { se('re-goal',true,'Please answer this question.'); ok=false; } else ce('re-goal');
+    const rl=getLinks('r-lw');
+    if (!rl.length) { se('re-lnk',true,'Please attach at least one link.'); ok=false; } else ce('re-lnk');
+    if (!ok) return scroll2err();
+    data = {...data,
+      firstName:gv('r-fn'), lastName:gv('r-ln'), email:gv('r-em'),
+      phone:gv('r-ph'), age:gv('r-ag'), city:gv('r-ci'), state:gv('r-st'),
+      linkedin:gv('r-li'),
+      product:g('r-prod').value.trim(),
+      tech:g('r-tech').value.trim(),
+      twoYearPlan:g('r-plan').value.trim(),
+      bettrGoal:g('r-goal').value.trim(),
+      links:rl.join(' | ')
+    };
+    send(data,'r-btn','r-suc','RB');
+  }
+}
+
+function scroll2err() {
+  const e = document.querySelector('.fe.on');
+  if (e) e.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function send(data, btnId, sucId, bodyId) {
+  const btn = g(btnId);
+  btn.disabled = true;
+  btn.innerHTML = 'Submitting…';
+  const done = () => {
+    g(bodyId).style.display = 'none';
+    g(sucId).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  if (!SHEET_URL || SHEET_URL==='https://script.google.com/macros/s/AKfycbwD2eSxiDBoq1I3YfGgXkVYUoKBlyEUgjZXS3HNDl6nnQ4Z7Ujr9tWIDJUf5GgPvMny/exec') {
+    console.log('bettr submission:', data);
+    setTimeout(done, 700);
+    return;
+  }
+  fetch(SHEET_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
+    .then(done).catch(done);
+}
+</script>
+
+<!--
+════════════════════════════════════════════════════
+GOOGLE SHEETS SETUP — 5 MINUTES
+
+1. sheets.google.com → New spreadsheet → name it "bettr Applications"
+   Create 3 tabs: Ideathon | Hackathon | Residency
+
+   Ideathon headers (Row 1):
+   Timestamp | Stage | First Name | Last Name | Email | Phone |
+   Age | City | State | LinkedIn | Idea | Links
+
+   Hackathon headers:
+   Timestamp | Stage | First Name | Last Name | Email | Phone |
+   Age | City | State | LinkedIn | Prototype | Links
+
+   Residency headers:
+   Timestamp | Stage | First Name | Last Name | Email | Phone |
+   Age | City | State | LinkedIn | Product | Tech | 2 Year Plan |
+   bettr Goal | Links
+
+2. Extensions → Apps Script → paste:
+
+   function doPost(e) {
+     var ss = SpreadsheetApp.getActiveSpreadsheet();
+     var d = JSON.parse(e.postData.contents);
+     var tab = d.stage.charAt(0).toUpperCase() + d.stage.slice(1);
+     var sheet = ss.getSheetByName(tab) || ss.getActiveSheet();
+     if (d.stage==='ideathon') {
+       sheet.appendRow([d.timestamp,d.stage,d.firstName,d.lastName,
+         d.email,d.phone,d.age,d.city,d.state,d.linkedin,d.idea,d.links]);
+     } else if (d.stage==='hackathon') {
+       sheet.appendRow([d.timestamp,d.stage,d.firstName,d.lastName,
+         d.email,d.phone,d.age,d.city,d.state,d.linkedin,d.prototype,d.links]);
+     } else {
+       sheet.appendRow([d.timestamp,d.stage,d.firstName,d.lastName,
+         d.email,d.phone,d.age,d.city,d.state,d.linkedin,d.product,
+         d.tech,d.twoYearPlan,d.bettrGoal,d.links]);
+     }
+     return ContentService.createTextOutput('OK');
+   }
+
+3. Deploy → New deployment
+   Type: Web App | Execute as: Me | Access: Anyone
+   Copy the Web App URL
+
+4. Paste URL above replacing 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE'
+
+Each submission lands in the correct tab instantly.
+════════════════════════════════════════════════════
+-->
+</body>
+</html>
